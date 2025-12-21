@@ -1,0 +1,29 @@
+version: "3.9"
+
+services:
+  phi4:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: phi4-server
+    ports:
+      - "10001:8080"
+    restart: unless-stopped
+
+  openwebui:
+    image: ghcr.io/open-webui/open-webui:main
+    container_name: openwebui
+    ports:
+      - "10002:8080"
+    volumes:
+      - openwebui-data:/app/backend/data
+    environment:
+      - OPENAI_API_BASE_URL=http://phi4:8080/v1
+      - OPENAI_API_KEY=none 
+      - WEBUI_AUTH=False
+    depends_on:
+      - phi4
+    restart: unless-stopped
+
+volumes:
+  openwebui-data:
